@@ -66,13 +66,14 @@
             <div><dt>User ID</dt><dd>{{ currentUser.id }}</dd></div>
             <div><dt>Email</dt><dd>{{ currentUser.email }}</dd></div>
           </dl>
-          <p class="token-note">JWT 暫存在此分頁的 sessionStorage，登入後有效 {{ tokenExpiresIn / 60 }} 分鐘。</p>
+          <p class="token-note">Access token 暫存在此分頁；refresh token 由 HttpOnly cookie 保管。Access token 有效 {{ tokenExpiresIn / 60 }} 分鐘。</p>
+          <button class="secondary-button" type="button" (click)="refreshAccessToken()">手動更新 access token（練習輪替）</button>
           <button class="secondary-button" type="button" (click)="loadCurrentUser()">再次呼叫 /api/auth/me</button>
           <button class="text-button" type="button" (click)="logout()">登出並清除 token</button>
         </section>
       }
 
-      <p class="security-note"><span aria-hidden="true">◇</span> 練習環境使用 sessionStorage。正式產品通常採用更完整的安全設計。</p>
+      <p class="security-note"><span aria-hidden="true">◇</span> 練習環境使用短效 access token 和 HttpOnly refresh cookie。</p>
     </section>
   </section>
 
@@ -81,3 +82,5 @@
     <span>Angular HttpClient → Spring Boot → PostgreSQL</span>
   </footer>
 </main>
+
+

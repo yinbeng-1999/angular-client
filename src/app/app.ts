@@ -28,7 +28,17 @@ export class App {
   });
 
   constructor() {
-    if (this.authApi.hasToken()) this.loadCurrentUser(false);
+    if (this.authApi.hasToken()) {
+      this.loadCurrentUser(false);
+    } else {
+      this.authApi.refresh().subscribe({
+        next: (response) => {
+          this.tokenExpiresIn = response.expiresInSeconds;
+          this.loadCurrentUser(false);
+        },
+        error: () => undefined,
+      });
+    }
   }
 
   setMode(mode: FormMode): void {
@@ -72,6 +82,16 @@ export class App {
     });
   }
 
+  refreshAccessToken(): void {
+    this.authApi.refresh().subscribe({
+      next: (response) => {
+        this.tokenExpiresIn = response.expiresInSeconds;
+        this.messageIsError = false;
+        this.message = '更新成功：舊 refresh token 已輪替並失效。';
+      },
+      error: (error: unknown) => this.showError(error),
+    });
+  }
   loadCurrentUser(showMessage = true): void {
     this.authApi.currentUser().subscribe({
       next: (user) => {
@@ -106,3 +126,5 @@ export class App {
     this.message = '請求失敗，請稍後再試。';
   }
 }
+
+
